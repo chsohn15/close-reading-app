@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "concurrently \"vite\" \"node --env-file=.env server.js\"",
     "build": "vite build",
-    "start": "NODE_ENV=production node --env-file=.env server.js"
+    "start": "NODE_ENV=production node server.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.39.0",
