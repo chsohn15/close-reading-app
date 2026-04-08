@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 const TABS = [
   { id: 'summary', label: 'Summary' },
   { id: 'analysis', label: 'Analysis' },
-  { id: 'paste', label: 'Your text' },
 ];
 
 const TYPE_COLORS = { tone: '#D4A010', device: '#3A8CC4', theme: '#3A9E5A' };
@@ -23,9 +22,7 @@ function AnnotationItem({ id, color, label, note, isHighlighted, onClick }) {
   );
 }
 
-export default function Sidebar({ passage, activeTab, onTabChange, activeAnnotationId, onAnnotationClick, onAnalyze, analyzing }) {
-  const [userText, setUserText] = useState('');
-
+export default function Sidebar({ passage, activeTab, onTabChange, activeAnnotationId, onAnnotationClick }) {
   // When a mark is clicked (activating analysis tab), scroll the annotation into view
   useEffect(() => {
     if (!activeAnnotationId || activeTab !== 'analysis') return;
@@ -100,30 +97,6 @@ export default function Sidebar({ passage, activeTab, onTabChange, activeAnnotat
             />
           ))}
         </div>
-      </div>
-
-      <div className={`cr-input-area${activeTab !== 'paste' ? ' hidden' : ''}`}>
-        <div className="cr-input-label">Paste your passage</div>
-        <textarea
-          value={userText}
-          onChange={e => setUserText(e.target.value)}
-          placeholder="Paste any passage here — a novel excerpt, a legal clause, a poem…"
-        />
-        <button
-          className="cr-analyze-btn"
-          disabled={analyzing || !userText.trim()}
-          onClick={() => onAnalyze(userText.trim())}
-        >
-          {analyzing ? 'Analyzing\u2026' : 'Analyze with Claude \u2197'}
-        </button>
-        {analyzing && (
-          <div className="cr-loading">
-            <div className="cr-skel" style={{ width: '80%' }} />
-            <div className="cr-skel" style={{ width: '65%' }} />
-            <div className="cr-skel" style={{ width: '90%' }} />
-            <div className="cr-skel" style={{ width: '55%' }} />
-          </div>
-        )}
       </div>
 
       <div className="cr-legend">
