@@ -1,0 +1,376 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .cr-app { font-family: 'DM Sans', sans-serif; min-height: 600px; display: flex; flex-direction: column; }
+  .cr-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .cr-logo { font-family: 'Libre Baskerville', serif; font-size: 17px; font-style: italic; color: var(--color-text-primary); letter-spacing: -0.3px; }
+  .cr-logo span { font-style: normal; font-size: 10px; font-family: 'DM Sans', sans-serif; color: var(--color-text-secondary); letter-spacing: 2px; text-transform: uppercase; margin-left: 8px; }
+  .cr-lens-group { display: flex; gap: 6px; }
+  .cr-lens { font-size: 11px; padding: 4px 10px; border-radius: 20px; border: 0.5px solid var(--color-border-tertiary); background: transparent; color: var(--color-text-secondary); cursor: pointer; transition: all 0.15s; font-family: 'DM Sans', sans-serif; }
+  .cr-lens:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+  .cr-lens.active { background: var(--color-text-primary); color: var(--color-background-primary); border-color: var(--color-text-primary); }
+  .cr-body { display: grid; grid-template-columns: 1fr 320px; flex: 1; min-height: 520px; }
+  .cr-text-panel { padding: 32px 36px; border-right: 0.5px solid var(--color-border-tertiary); overflow-y: auto; }
+  .cr-meta { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--color-text-secondary); margin-bottom: 6px; }
+  .cr-passage-title { font-family: 'Libre Baskerville', serif; font-size: 20px; font-weight: 700; color: var(--color-text-primary); margin-bottom: 20px; line-height: 1.3; }
+  .cr-passage { font-family: 'Libre Baskerville', serif; font-size: 15.5px; line-height: 1.9; color: var(--color-text-primary); }
+  .cr-passage p { margin-bottom: 1.2em; }
+
+  mark { border-radius: 2px; padding: 0 2px; cursor: pointer; transition: all 0.15s; }
+  mark.hl-tone { background: #FFF0C2; }
+  mark.hl-device { background: #D8EEF9; }
+  mark.hl-theme { background: #E2F4E8; }
+  mark.hl-active { outline: 2px solid var(--color-text-primary); outline-offset: 1px; }
+  mark:hover { filter: brightness(0.92); }
+
+  .cr-sidebar { display: flex; flex-direction: column; }
+  .cr-tabs { display: flex; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .cr-tab { flex: 1; font-size: 10px; letter-spacing: 0.8px; text-transform: uppercase; padding: 10px 4px; text-align: center; cursor: pointer; color: var(--color-text-secondary); border-bottom: 2px solid transparent; transition: all 0.15s; background: transparent; border-right: 0.5px solid var(--color-border-tertiary); font-family: 'DM Sans', sans-serif; }
+  .cr-tab:last-child { border-right: none; }
+  .cr-tab:hover { color: var(--color-text-primary); }
+  .cr-tab.active { color: var(--color-text-primary); border-bottom-color: var(--color-text-primary); }
+
+  .cr-analysis { padding: 20px; overflow-y: auto; flex: 1; }
+  .cr-section { margin-bottom: 22px; }
+  .cr-section-label { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--color-text-secondary); margin-bottom: 8px; font-weight: 500; }
+
+  .cr-annotation { display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-start; border-radius: var(--border-radius-md); padding: 8px; transition: background 0.2s; cursor: default; }
+  .cr-annotation.highlighted { background: var(--color-background-secondary); }
+  .cr-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+  .cr-annotation-text { font-size: 13px; line-height: 1.55; color: var(--color-text-secondary); }
+  .cr-annotation-text strong { color: var(--color-text-primary); font-weight: 500; }
+
+  .cr-summary-box { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 14px; margin-bottom: 18px; }
+  .cr-summary-box p { font-size: 13px; line-height: 1.65; color: var(--color-text-secondary); }
+
+  .cr-loading { display: flex; flex-direction: column; gap: 8px; padding: 16px 0; }
+  .cr-skel { height: 10px; border-radius: 4px; background: var(--color-border-tertiary); animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+  .cr-legend { display: flex; gap: 12px; padding: 10px 20px; border-top: 0.5px solid var(--color-border-tertiary); flex-wrap: wrap; }
+  .cr-legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--color-text-secondary); }
+  .cr-swatch { width: 10px; height: 10px; border-radius: 2px; }
+
+  .cr-analyze-btn { display: block; width: calc(100% - 40px); margin: 0 20px 16px; padding: 9px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; border-radius: var(--border-radius-md); background: var(--color-text-primary); color: var(--color-background-primary); border: none; transition: opacity 0.15s; }
+  .cr-analyze-btn:hover { opacity: 0.85; }
+  .cr-analyze-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .hidden { display: none !important; }
+  .cr-input-area { padding: 20px; }
+  .cr-input-area textarea { width: 100%; height: 160px; font-family: 'Libre Baskerville', serif; font-size: 13.5px; line-height: 1.7; resize: vertical; padding: 12px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); background: var(--color-background-secondary); color: var(--color-text-primary); outline: none; }
+  .cr-input-area textarea:focus { border-color: var(--color-border-primary); }
+  .cr-input-label { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--color-text-secondary); margin-bottom: 8px; }
+</style>
+
+<div class="cr-app">
+  <div class="cr-header">
+    <div class="cr-logo">Close Reader <span>beta</span></div>
+    <div class="cr-lens-group">
+      <button class="cr-lens active" data-lens="tone">Tone</button>
+      <button class="cr-lens" data-lens="device">Devices</button>
+      <button class="cr-lens" data-lens="theme">Themes</button>
+      <button class="cr-lens" data-lens="none">None</button>
+    </div>
+  </div>
+
+  <div class="cr-body">
+    <div class="cr-text-panel" id="textPanel">
+      <div class="cr-meta">Virginia Woolf · Mrs Dalloway · 1925</div>
+      <div class="cr-passage-title">She had the perpetual sense…</div>
+      <div class="cr-passage" id="passageContent">
+        <p>
+          <mark class="hl-tone" data-annotation="tone-0">She had the perpetual sense, as she watched the taxi cabs, of being out, out, far out to sea and alone</mark>; she always had the feeling that it was very, very dangerous to live even one day.
+        </p>
+        <p>
+          <mark class="hl-device" data-annotation="device-0">Not that she thought herself clever, or much out of the ordinary.</mark> How she had got through life on the few twigs of knowledge Fräulein Daniels gave them she could not think. She knew nothing; no language, no history; she scarcely read a book now, except memoirs in bed; and yet <mark class="hl-theme" data-annotation="theme-0">to her it was absolutely absorbing; all this</mark>; <mark class="hl-tone" data-annotation="tone-1">the cabs passing; and she would not say of Peter, she would not say of herself, I am this, I am that.</mark>
+        </p>
+        <p>
+          <mark class="hl-device" data-annotation="device-1">Her only gift was knowing people almost by instinct</mark>, she thought, walking on. <mark class="hl-theme" data-annotation="theme-1">If you put her in a room with someone, up went her back like a cat's</mark>; or she purred.
+        </p>
+      </div>
+    </div>
+
+    <div class="cr-sidebar">
+      <div class="cr-tabs">
+        <button class="cr-tab active" data-tab="summary">Summary</button>
+        <button class="cr-tab" data-tab="analysis">Analysis</button>
+        <button class="cr-tab" data-tab="paste">Your text</button>
+      </div>
+
+      <div id="tab-summary" class="cr-analysis">
+        <div class="cr-section">
+          <div class="cr-section-label">What is literally happening</div>
+          <div class="cr-summary-box">
+            <p id="summaryText">Clarissa Dalloway is walking through London, watching taxi cabs pass. As she observes the street, her mind wanders inward: she reflects on how fragile and dangerous ordinary life feels, despite its mundane surface. She acknowledges her own lack of formal education and intellectual credentials, yet finds herself deeply absorbed by the simple texture of everyday life — the cabs, the people, the passing moment. She resists putting a fixed label on herself or others, and notes that her one real talent is an intuitive, almost animal-like sensitivity to people.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-analysis" class="cr-analysis hidden">
+        <div class="cr-section" id="toneSection">
+          <div class="cr-section-label">Tone</div>
+          <div class="cr-annotation" id="ann-tone-0">
+            <div class="cr-dot" style="background:#D4A010;"></div>
+            <div class="cr-annotation-text"><strong>Existential vertigo.</strong> The sea metaphor — "out, out, far out" — renders isolation as spatial drift, not mere loneliness. The repetition enacts the feeling.</div>
+          </div>
+          <div class="cr-annotation" id="ann-tone-1">
+            <div class="cr-dot" style="background:#D4A010;"></div>
+            <div class="cr-annotation-text"><strong>Defiant ambiguity.</strong> "I am this, I am that" — Clarissa refuses fixed identity. The tone here is not melancholy but quietly insurgent.</div>
+          </div>
+        </div>
+        <div class="cr-section" id="deviceSection">
+          <div class="cr-section-label">Literary devices</div>
+          <div class="cr-annotation" id="ann-device-0">
+            <div class="cr-dot" style="background:#3A8CC4;"></div>
+            <div class="cr-annotation-text"><strong>Litotes</strong> in "not that she thought herself clever" — Woolf uses understatement to peel back Clarissa's self-awareness with irony.</div>
+          </div>
+          <div class="cr-annotation" id="ann-device-1">
+            <div class="cr-dot" style="background:#3A8CC4;"></div>
+            <div class="cr-annotation-text"><strong>Simile</strong> in "up went her back like a cat's" — frames social intelligence as animal instinct rather than cultivated intellect.</div>
+          </div>
+        </div>
+        <div class="cr-section" id="themeSection">
+          <div class="cr-section-label">Themes</div>
+          <div class="cr-annotation" id="ann-theme-0">
+            <div class="cr-dot" style="background:#3A9E5A;"></div>
+            <div class="cr-annotation-text"><strong>The fluidity of self.</strong> "All this" gestures at life's texture without naming it — Clarissa's identity is relational, diffuse, anti-categorical.</div>
+          </div>
+          <div class="cr-annotation" id="ann-theme-1">
+            <div class="cr-dot" style="background:#3A9E5A;"></div>
+            <div class="cr-annotation-text"><strong>Intuitive knowing.</strong> The cat simile frames social intelligence as instinct, not intellect — a quiet feminist counter-claim about how women's gifts go unrecognized.</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-paste" class="hidden cr-input-area">
+        <div class="cr-input-label">Paste your passage</div>
+        <textarea id="userText" placeholder="Paste any passage here — a novel excerpt, a legal clause, a poem…"></textarea>
+        <button class="cr-analyze-btn" id="analyzeBtn" onclick="runAnalysis()">Analyze with Claude ↗</button>
+        <div id="analyzeLoading" class="cr-loading hidden">
+          <div class="cr-skel" style="width:80%"></div>
+          <div class="cr-skel" style="width:65%"></div>
+          <div class="cr-skel" style="width:90%"></div>
+          <div class="cr-skel" style="width:55%"></div>
+        </div>
+      </div>
+
+      <div class="cr-legend">
+        <div class="cr-legend-item"><div class="cr-swatch" style="background:#FFF0C2;border:0.5px solid #D4A010;"></div> Tone</div>
+        <div class="cr-legend-item"><div class="cr-swatch" style="background:#D8EEF9;border:0.5px solid #3A8CC4;"></div> Device</div>
+        <div class="cr-legend-item"><div class="cr-swatch" style="background:#E2F4E8;border:0.5px solid #3A9E5A;"></div> Theme</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let activeMarkEl = null;
+  let activeAnnEl = null;
+
+  function clearActive() {
+    if (activeMarkEl) { activeMarkEl.classList.remove('hl-active'); activeMarkEl = null; }
+    if (activeAnnEl) { activeAnnEl.classList.remove('highlighted'); activeAnnEl = null; }
+  }
+
+  function activateMark(markEl, annId) {
+    clearActive();
+    const annEl = document.getElementById('ann-' + annId);
+    if (!annEl) return;
+
+    const annTab = document.querySelector('[data-tab="analysis"]');
+    const isAnalysisActive = !document.getElementById('tab-analysis').classList.contains('hidden');
+    if (!isAnalysisActive) {
+      document.querySelectorAll('.cr-tab').forEach(t => t.classList.remove('active'));
+      annTab.classList.add('active');
+      ['summary','analysis','paste'].forEach(id => document.getElementById('tab-'+id).classList.add('hidden'));
+      document.getElementById('tab-analysis').classList.remove('hidden');
+    }
+
+    markEl.classList.add('hl-active');
+    annEl.classList.add('highlighted');
+    activeMarkEl = markEl;
+    activeAnnEl = annEl;
+
+    annEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  document.querySelectorAll('mark[data-annotation]').forEach(mark => {
+    mark.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const annId = mark.dataset.annotation;
+      if (activeMarkEl === mark) { clearActive(); return; }
+      activateMark(mark, annId);
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('mark') && !e.target.closest('.cr-annotation')) clearActive();
+  });
+
+  document.querySelectorAll('.cr-annotation[id^="ann-"]').forEach(ann => {
+    ann.addEventListener('click', () => {
+      const annId = ann.id.replace('ann-', '');
+      const markEl = document.querySelector(`mark[data-annotation="${annId}"]`);
+      if (!markEl) return;
+      if (activeAnnEl === ann) { clearActive(); return; }
+      clearActive();
+      markEl.classList.add('hl-active');
+      ann.classList.add('highlighted');
+      activeMarkEl = markEl;
+      activeAnnEl = ann;
+      markEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  });
+
+  const lenses = document.querySelectorAll('.cr-lens');
+  lenses.forEach(btn => {
+    btn.addEventListener('click', () => {
+      lenses.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const lens = btn.dataset.lens;
+      document.querySelectorAll('mark').forEach(m => {
+        m.style.background = '';
+        m.style.padding = '';
+        if (lens === 'none') { m.style.background = 'transparent'; m.style.padding = '0'; }
+        else if (lens === 'tone' && !m.classList.contains('hl-tone')) { m.style.background = 'transparent'; m.style.padding = '0'; }
+        else if (lens === 'device' && !m.classList.contains('hl-device')) { m.style.background = 'transparent'; m.style.padding = '0'; }
+        else if (lens === 'theme' && !m.classList.contains('hl-theme')) { m.style.background = 'transparent'; m.style.padding = '0'; }
+      });
+    });
+  });
+
+  const tabs = document.querySelectorAll('.cr-tab');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      ['summary','analysis','paste'].forEach(id => document.getElementById('tab-'+id).classList.add('hidden'));
+      document.getElementById('tab-' + tab.dataset.tab).classList.remove('hidden');
+    });
+  });
+
+  async function runAnalysis() {
+    const text = document.getElementById('userText').value.trim();
+    if (!text) return;
+    const btn = document.getElementById('analyzeBtn');
+    const loading = document.getElementById('analyzeLoading');
+    btn.disabled = true;
+    btn.textContent = 'Analyzing…';
+    loading.classList.remove('hidden');
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1200,
+          messages: [{
+            role: 'user',
+            content: `You are a literary scholar performing close reading. Analyze this passage and respond ONLY with a JSON object, no markdown, no preamble.
+
+The "highlights" array identifies short phrases from the passage (verbatim substrings) that are most worth annotating, and maps each to a category and annotation index.
+
+{
+  "title": "brief evocative title (max 8 words)",
+  "source": "inferred author/work if known, or 'Unknown'",
+  "summary": "2-4 sentences of what is literally happening. Plain language. No interpretation.",
+  "tone": [
+    {"label": "2-3 word label", "note": "1-2 sentence analysis"},
+    {"label": "2-3 word label", "note": "1-2 sentence analysis"}
+  ],
+  "devices": [
+    {"label": "device name", "note": "1-2 sentence analysis"},
+    {"label": "device name", "note": "1-2 sentence analysis"}
+  ],
+  "themes": [
+    {"label": "theme name", "note": "1-2 sentence analysis"},
+    {"label": "theme name", "note": "1-2 sentence analysis"}
+  ],
+  "highlights": [
+    {"phrase": "exact verbatim substring", "type": "tone|device|theme", "index": 0},
+    {"phrase": "exact verbatim substring", "type": "tone|device|theme", "index": 1},
+    {"phrase": "exact verbatim substring", "type": "tone|device|theme", "index": 0},
+    {"phrase": "exact verbatim substring", "type": "tone|device|theme", "index": 1}
+  ]
+}
+
+Pick 4-6 highlights total. Each phrase must appear verbatim in the passage. index refers to which item in the tone/devices/themes array it maps to (0 or 1).
+
+Passage:
+${text}`
+          }]
+        })
+      });
+
+      const data = await res.json();
+      const raw = data.content[0].text.replace(/```json|```/g, '').trim();
+      const parsed = JSON.parse(raw);
+
+      document.querySelector('.cr-meta').textContent = parsed.source;
+      document.querySelector('.cr-passage-title').textContent = parsed.title;
+      document.getElementById('summaryText').textContent = parsed.summary;
+
+      let markedText = text.replace(/\n\n/g, '§§').replace(/\n/g, '¶');
+      if (parsed.highlights) {
+        const sorted = [...parsed.highlights].sort((a,b) => {
+          const ai = markedText.indexOf(a.phrase), bi = markedText.indexOf(b.phrase);
+          return bi - ai;
+        });
+        sorted.forEach(h => {
+          const escaped = h.phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const re = new RegExp(escaped);
+          const colorClass = h.type === 'tone' ? 'hl-tone' : h.type === 'device' ? 'hl-device' : 'hl-theme';
+          markedText = markedText.replace(re, `<mark class="${colorClass}" data-annotation="${h.type}-${h.index}">${h.phrase}</mark>`);
+        });
+      }
+      markedText = markedText.replace(/§§/g, '</p><p>').replace(/¶/g, '<br>');
+      document.getElementById('passageContent').innerHTML = '<p>' + markedText + '</p>';
+
+      document.querySelectorAll('mark[data-annotation]').forEach(mark => {
+        mark.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const annId = mark.dataset.annotation;
+          if (activeMarkEl === mark) { clearActive(); return; }
+          activateMark(mark, annId);
+        });
+      });
+
+      const render = (items, color, type) => items.map((i, idx) =>
+        `<div class="cr-annotation" id="ann-${type}-${idx}">
+          <div class="cr-dot" style="background:${color};"></div>
+          <div class="cr-annotation-text"><strong>${i.label}.</strong> ${i.note}</div>
+        </div>`
+      ).join('');
+
+      document.getElementById('toneSection').innerHTML = `<div class="cr-section-label">Tone</div>` + render(parsed.tone, '#D4A010', 'tone');
+      document.getElementById('deviceSection').innerHTML = `<div class="cr-section-label">Literary devices</div>` + render(parsed.devices, '#3A8CC4', 'device');
+      document.getElementById('themeSection').innerHTML = `<div class="cr-section-label">Themes</div>` + render(parsed.themes, '#3A9E5A', 'theme');
+
+      document.querySelectorAll('.cr-annotation[id^="ann-"]').forEach(ann => {
+        ann.addEventListener('click', () => {
+          const annId = ann.id.replace('ann-', '');
+          const markEl = document.querySelector(`mark[data-annotation="${annId}"]`);
+          if (!markEl) return;
+          if (activeAnnEl === ann) { clearActive(); return; }
+          clearActive();
+          markEl.classList.add('hl-active');
+          ann.classList.add('highlighted');
+          activeMarkEl = markEl;
+          activeAnnEl = ann;
+          markEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      });
+
+      tabs[0].click();
+    } catch(e) {
+      document.getElementById('summaryText').textContent = 'Could not analyze passage. Please try again.';
+      tabs[0].click();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Analyze with Claude ↗';
+      loading.classList.add('hidden');
+    }
+  }
+</script>

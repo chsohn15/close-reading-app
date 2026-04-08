@@ -1,0 +1,84 @@
+@import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --color-text-primary: #1a1a1a;
+  --color-text-secondary: #6b6b6b;
+  --color-background-primary: #ffffff;
+  --color-background-secondary: #f5f5f5;
+  --color-border-tertiary: #e0e0e0;
+  --color-border-primary: #aaaaaa;
+  --border-radius-md: 6px;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--color-background-primary);
+  color: var(--color-text-primary);
+}
+
+.cr-app { font-family: 'DM Sans', sans-serif; min-height: 600px; display: flex; flex-direction: column; }
+
+.cr-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.cr-logo { font-family: 'Libre Baskerville', serif; font-size: 17px; font-style: italic; color: var(--color-text-primary); letter-spacing: -0.3px; }
+.cr-logo span { font-style: normal; font-size: 10px; font-family: 'DM Sans', sans-serif; color: var(--color-text-secondary); letter-spacing: 2px; text-transform: uppercase; margin-left: 8px; }
+
+.cr-lens-group { display: flex; gap: 6px; }
+.cr-lens { font-size: 11px; padding: 4px 10px; border-radius: 20px; border: 0.5px solid var(--color-border-tertiary); background: transparent; color: var(--color-text-secondary); cursor: pointer; transition: all 0.15s; font-family: 'DM Sans', sans-serif; }
+.cr-lens:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+.cr-lens.active { background: var(--color-text-primary); color: var(--color-background-primary); border-color: var(--color-text-primary); }
+
+.cr-body { display: grid; grid-template-columns: 1fr 320px; flex: 1; min-height: 520px; }
+
+.cr-text-panel { padding: 32px 36px; border-right: 0.5px solid var(--color-border-tertiary); overflow-y: auto; }
+.cr-meta { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--color-text-secondary); margin-bottom: 6px; }
+.cr-passage-title { font-family: 'Libre Baskerville', serif; font-size: 20px; font-weight: 700; color: var(--color-text-primary); margin-bottom: 20px; line-height: 1.3; }
+.cr-passage { font-family: 'Libre Baskerville', serif; font-size: 15.5px; line-height: 1.9; color: var(--color-text-primary); }
+.cr-passage p { margin-bottom: 1.2em; }
+
+mark { border-radius: 2px; padding: 0 2px; cursor: pointer; transition: all 0.15s; }
+mark.hl-tone { background: #FFF0C2; }
+mark.hl-device { background: #D8EEF9; }
+mark.hl-theme { background: #E2F4E8; }
+mark.hl-active { outline: 2px solid var(--color-text-primary); outline-offset: 1px; }
+mark:hover { filter: brightness(0.92); }
+
+.cr-sidebar { display: flex; flex-direction: column; }
+.cr-tabs { display: flex; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.cr-tab { flex: 1; font-size: 10px; letter-spacing: 0.8px; text-transform: uppercase; padding: 10px 4px; text-align: center; cursor: pointer; color: var(--color-text-secondary); border-bottom: 2px solid transparent; transition: all 0.15s; background: transparent; border-right: 0.5px solid var(--color-border-tertiary); font-family: 'DM Sans', sans-serif; border-top: none; border-left: none; }
+.cr-tab:last-child { border-right: none; }
+.cr-tab:hover { color: var(--color-text-primary); }
+.cr-tab.active { color: var(--color-text-primary); border-bottom-color: var(--color-text-primary); }
+
+.cr-analysis { padding: 20px; overflow-y: auto; flex: 1; }
+.cr-section { margin-bottom: 22px; }
+.cr-section-label { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--color-text-secondary); margin-bottom: 8px; font-weight: 500; }
+
+.cr-annotation { display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-start; border-radius: var(--border-radius-md); padding: 8px; transition: background 0.2s; cursor: default; }
+.cr-annotation.highlighted { background: var(--color-background-secondary); }
+.cr-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+.cr-annotation-text { font-size: 13px; line-height: 1.55; color: var(--color-text-secondary); }
+.cr-annotation-text strong { color: var(--color-text-primary); font-weight: 500; }
+
+.cr-summary-box { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 14px; margin-bottom: 18px; }
+.cr-summary-box p { font-size: 13px; line-height: 1.65; color: var(--color-text-secondary); }
+
+.cr-loading { display: flex; flex-direction: column; gap: 8px; padding: 16px 0; }
+.cr-skel { height: 10px; border-radius: 4px; background: var(--color-border-tertiary); animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+.cr-legend { display: flex; gap: 12px; padding: 10px 20px; border-top: 0.5px solid var(--color-border-tertiary); flex-wrap: wrap; }
+.cr-legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--color-text-secondary); }
+.cr-swatch { width: 10px; height: 10px; border-radius: 2px; }
+
+.cr-analyze-btn { display: block; width: calc(100% - 40px); margin: 0 20px 16px; padding: 9px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; border-radius: var(--border-radius-md); background: var(--color-text-primary); color: var(--color-background-primary); border: none; transition: opacity 0.15s; }
+.cr-analyze-btn:hover { opacity: 0.85; }
+.cr-analyze-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.hidden { display: none !important; }
+
+.cr-input-area { padding: 20px; flex: 1; overflow-y: auto; }
+.cr-input-area textarea { width: 100%; height: 160px; font-family: 'Libre Baskerville', serif; font-size: 13.5px; line-height: 1.7; resize: vertical; padding: 12px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); background: var(--color-background-secondary); color: var(--color-text-primary); outline: none; }
+.cr-input-area textarea:focus { border-color: var(--color-border-primary); }
+.cr-input-label { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--color-text-secondary); margin-bottom: 8px; }
