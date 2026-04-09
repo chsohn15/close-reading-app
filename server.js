@@ -1,5 +1,6 @@
 import express from 'express';
 import Anthropic from '@anthropic-ai/sdk';
+import { createHash } from 'crypto';
 import { fileURLToPath } from 'url';
 import { join, dirname } from 'path';
 
@@ -7,10 +8,11 @@ const app = express();
 app.use(express.json());
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+const resultCache = new Map();
 
-async function runAgent(prompt, maxTokens) {
+async function runAgent(prompt, maxTokens, model = 'claude-sonnet-4-20250514') {
   const message = await client.messages.create({
-    model: 'claude-sonnet-4-20250514',
+    model,
     max_tokens: maxTokens,
     messages: [{ role: 'user', content: prompt }],
   });
@@ -28,17 +30,24 @@ app.post('/api/analyze', async (req, res) => {
 
   try {
     const passage = text.trim();
+    const cacheKey = createHash('sha256').update(passage).digest('hex');
+
+    if (resultCache.has(cacheKey)) {
+      send({ stage: 'done', data: resultCache.get(cacheKey) });
+      res.end();
+      return;
+    }
 
     // Step 1: Identify author, work, and title
     send({ stage: 'triage' });
-    const triage = await runAgent(buildTriagePrompt(passage), 150);
+    const triage = await runAgent(buildTriagePrompt(passage), 150, 'claude-haiku-4-5-20251001');
 
     // Step 2: Specialist agents run in parallel
     send({ stage: 'specialists' });
     const [tone, devices, themes] = await Promise.all([
-      runAgent(buildTonePrompt(passage), 500),
-      runAgent(buildDevicePrompt(passage), 500),
-      runAgent(buildThemePrompt(passage), 500),
+      runAgent(buildTonePrompt(passage), 500, 'claude-haiku-4-5-20251001'),
+      runAgent(buildDevicePrompt(passage), 500, 'claude-haiku-4-5-20251001'),
+      runAgent(buildThemePrompt(passage), 500, 'claude-haiku-4-5-20251001'),
     ]);
 
     // Step 3: Synthesis agent writes summary with full context
@@ -48,22 +57,21 @@ app.post('/api/analyze', async (req, res) => {
       300
     );
 
-    send({
-      stage: 'done',
-      data: {
-        title: triage.title,
-        source: triage.source,
-        summary: synthesis.summary,
-        tone: tone.tone,
-        devices: devices.devices,
-        themes: themes.themes,
-        highlights: [
-          ...(tone.highlights ?? []),
-          ...(devices.highlights ?? []),
-          ...(themes.highlights ?? []),
-        ],
-      },
-    });
+    const result = {
+      title: triage.title,
+      source: triage.source,
+      summary: synthesis.summary,
+      tone: tone.tone,
+      devices: devices.devices,
+      themes: themes.themes,
+      highlights: [
+        ...(tone.highlights ?? []),
+        ...(devices.highlights ?? []),
+        ...(themes.highlights ?? []),
+      ],
+    };
+    resultCache.set(cacheKey, result);
+    send({ stage: 'done', data: result });
     res.end();
   } catch (err) {
     console.error(err);
