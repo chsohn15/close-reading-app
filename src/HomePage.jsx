@@ -1,9 +1,8 @@
 import { useState } from 'react';
 
 const STAGE_LABELS = {
-  triage:      'Identifying source…',
-  specialists: 'Reading for tone, devices, and themes…',
-  synthesis:   'Writing summary…',
+  analysis:  'Analyzing passage…',
+  synthesis: 'Writing summary…',
 };
 
 export default function HomePage({ onAnalyze, analyzeStage, onExample }) {
