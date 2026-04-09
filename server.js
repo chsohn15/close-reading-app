@@ -1,5 +1,6 @@
 import express from 'express';
 import Anthropic from '@anthropic-ai/sdk';
+import rateLimit from 'express-rate-limit';
 import { createHash } from 'crypto';
 import { fileURLToPath } from 'url';
 import { join, dirname } from 'path';
@@ -10,6 +11,14 @@ app.use(express.json());
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 const resultCache = new Map();
 
+const limiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 5,
+  message: JSON.stringify({ error: 'Too many requests. Please wait a moment.' }),
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 async function runAgent(prompt, maxTokens, model = 'claude-sonnet-4-20250514') {
   const message = await client.messages.create({
     model,
@@ -19,7 +28,7 @@ async function runAgent(prompt, maxTokens, model = 'claude-sonnet-4-20250514') {
   return JSON.parse(message.content[0].text.replace(/```json|```/g, '').trim());
 }
 
-app.post('/api/analyze', async (req, res) => {
+app.post('/api/analyze', limiter, async (req, res) => {
   const { text } = req.body;
   if (!text?.trim()) {
     return res.status(400).json({ error: 'text is required' });
