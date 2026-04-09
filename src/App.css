@@ -50,6 +50,7 @@ body {
 .cr-home-textarea:disabled { opacity: 0.5; }
 
 .cr-home-loading { margin-top: 20px; }
+.cr-stage-label { font-size: 12px; color: var(--color-text-secondary); margin-top: 4px; }
 
 .cr-home-actions { margin-top: 14px; display: flex; align-items: center; gap: 20px; }
 .cr-analyze-btn--home { width: auto; margin: 0; padding: 10px 20px; flex-shrink: 0; }

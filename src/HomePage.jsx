@@ -1,7 +1,14 @@
 import { useState } from 'react';
 
-export default function HomePage({ onAnalyze, analyzing, onExample }) {
+const STAGE_LABELS = {
+  triage:      'Identifying source…',
+  specialists: 'Reading for tone, devices, and themes…',
+  synthesis:   'Writing summary…',
+};
+
+export default function HomePage({ onAnalyze, analyzeStage, onExample }) {
   const [userText, setUserText] = useState('');
+  const analyzing = analyzeStage !== null;
 
   return (
     <div className="cr-home-wrapper">
@@ -31,6 +38,9 @@ export default function HomePage({ onAnalyze, analyzing, onExample }) {
             <div className="cr-skel" style={{ width: '60%' }} />
             <div className="cr-skel" style={{ width: '82%' }} />
             <div className="cr-skel" style={{ width: '50%' }} />
+            {analyzeStage && (
+              <p className="cr-stage-label">{STAGE_LABELS[analyzeStage]}</p>
+            )}
           </div>
         ) : (
           <div className="cr-home-actions">
